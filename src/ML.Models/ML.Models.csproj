@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ML.Models</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML" Version="4.0.2" />
+    <PackageReference Include="Microsoft.ML.FastTree" Version="4.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Textual\TextualClassificationModel.*.cs">
+      <DependentUpon>TextualClassificationModel.cs</DependentUpon>
+    </Compile>
+    <ProjectReference Include="..\ML.DataPreparation\ML.DataPreparation.csproj" />
+  </ItemGroup>
+
+</Project>

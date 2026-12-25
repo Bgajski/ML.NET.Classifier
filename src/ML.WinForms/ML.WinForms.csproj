@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RootNamespace>ML.WinForms</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Visuals\Fonts\**\*" />
+    <None Include="Visuals\Fonts\**\*"
+          TargetPath="Fonts\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+    <Compile Update="Forms\MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\MainForm.*.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Presentation\Results\ResultsPresenter.*.cs">
+      <DependentUpon>ResultsPresenter.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Visuals\Icons\vsite-logo.png"
+                      LogicalName="ML.WinForms.ProgramLogo.png" />
+    <EmbeddedResource Include="Visuals\Icons\Icons.png"
+                      LogicalName="ML.WinForms.Icons.png" />
+    <EmbeddedResource Update="Forms\MainForm.resx">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WinForms.DataVisualization" Version="1.9.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ML.DataPreparation\ML.DataPreparation.csproj" />
+    <ProjectReference Include="..\ML.Data\ML.Data.csproj" />
+    <ProjectReference Include="..\ML.Visualization\ML.Visualization.csproj" />
+    <ProjectReference Include="..\ML.Models\ML.Models.csproj" />
+    <ProjectReference Include="..\ML.Evaluation\ML.Evaluation.csproj" />
+  </ItemGroup>
+
+</Project>
