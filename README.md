@@ -15,14 +15,14 @@ ML.NET.Classifier is a Windows Forms application built with ML.NET for exploring
 
 ## ✨ Features
 
-- 🤖 **Four classifiers** - Logistic Regression, Averaged Perceptron, FastForest, and Naive Bayes.
-- 🔀 **Two workflows** - numeric binary classification and text classification, with included diabetes and SMS datasets.
-- 🎯 **Data preparation** - repeatable splits that preserve class proportions as closely as possible, with a separate test set.
-- 🧹 **Preprocessing** - median replacement for missing values, numeric scaling, class weights and text features.
-- 📊 **Cross-validation** - F1 scores for each fold, threshold selection, and probability calibration results where available.
-- 📈 **Visual evaluation** - ROC/AUC, precision-recall curves, confusion matrices, and cumulative gains for ham and spam.
-- 🔍 **Feature importance** - changes in F1 or log loss after shuffling individual measurements or text patterns.
-- 🧩 **Modularity** - projects for data loading, preparation, model training, evaluation, visualization, and the desktop interface.
+- 🤖 **Four classifiers** - Logistic Regression, Averaged Perceptron, FastForest, and Naive Bayes for numeric and text classification tasks.
+- 🔀 **Two workflows** - numeric binary classification and text classification, with included diabetes and SMS datasets for training and evaluating classification models.
+- 🎯 **Data preparation** - repeatable splits that preserve class proportions as closely as possible, with a separate test set for evaluating performance on previously unseen data.
+- 🧹 **Preprocessing** - median replacement for missing values, numeric scaling, class weights and text features extracted from individual words and character sequences.
+- 📊 **Cross-validation** - F1 scores for each fold, threshold selection based on validation predictions, and probability calibration results where available for the selected classifier.
+- 📈 **Visual evaluation** - ROC/AUC, precision-recall curves, confusion matrices, and cumulative gains for ham and spam across different proportions of ranked messages.
+- 🔍 **Feature importance** - changes in F1 or log loss after shuffling individual measurements or text patterns to estimate their contribution to model performance.
+- 🧩 **Modularity** - separate projects for data loading, preparation, model training, evaluation, visualization, and the desktop interface, allowing each component to be maintained independently.
 
 <a id="build-overview"></a>
 
@@ -30,18 +30,18 @@ ML.NET.Classifier is a Windows Forms application built with ML.NET for exploring
 
 ### 🧹 Preparing the data
 
-- Numeric data is split into training and test sets while preserving class proportions. Missing values are replaced with training medians. Scaling parameters and any class weights are calculated from the training data.
-- Text data is read with CsvHelper, cleaned, checked for conflicting labels, and deduplicated before splitting. Variations of the same SMS template stay together. Text features are learned from training data only.
+- Numeric data is split into training and test sets while preserving class proportions. Missing values are replaced with training medians. Scaling parameters and any class weights are calculated from the training data to prevent information leakage from the test set.
+- Text data is read with CsvHelper, cleaned, checked for conflicting labels, and deduplicated before splitting. Variations of the same SMS template stay together to reduce overlap between training and test sets. Text features are learned from training data only.
 
 ### 🤖 Training and evaluation
 
-- Logistic Regression and Averaged Perceptron classify numeric data. Logistic Regression also uses class weights.
+- Logistic Regression and Averaged Perceptron classify numeric data. Logistic Regression also uses class weights to account for differences in class frequency.
 - For text classification FastForest combines multiple decision trees, Naive Bayes uses oversampling to balance the training classes.
 - Both included datasets use five-fold cross-validation. The model trains on four groups and predicts the fifth in turn. This gives each training example a prediction from a model that has not seen it. The application uses these predictions to select a threshold before fitting the model.
 
 ### 📈 Displaying the results
 
-- Dataset charts show scaled means and feature totals for numeric data or the share of messages in each class for text data.
+- Dataset charts show scaled means and feature totals for numeric data or the share of messages in each class for text data, making differences between classes easier to identify.
 - The confusion matrix shows which classes the model predicted correctly and which it confused. ROC and precision-recall curves show how performance changes across thresholds. Cumulative gains show how quickly the SMS models find ham or spam.
 - Model performance explains the selected chart. Hovering over a metric, bar, or curve point shows the figures behind it and what they mean for the selected model.
 
@@ -83,8 +83,8 @@ All six projects use [`NuGet.config`](./NuGet.config) to restore packages from `
 ### 🧪 Try the included datasets
 
 1. Click **CSV** and open a file from [`docs/datasets`](./docs/datasets).
-2. Review the detected data and classification type. Hover over a bar or pie slice to inspect the values for each class.
-3. Select a compatible algorithm and click **Train the model**.
+2. Review the detected data and classification type. Hover over a bar or pie slice to inspect the values for each class and compare them across the loaded dataset.
+3. Select a compatible algorithm and click Train the model.
 4. Inspect the metrics and select an available chart. The results menu also includes validation, F1 by fold, calibration and feature importance.
 5. Train the other algorithm on the same dataset to compare results.
 
@@ -260,7 +260,7 @@ Both numeric models use raw prediction scores for ROC calculation. Each score is
 
 ### Precision-recall curve (PR)
 
-The [precision-recall curve](./src/ML.Evaluation/CurveData/SharedClassPrecisionRecallData.cs) plots **recall on the X-axis** against **precision on the Y-axis** as the decision threshold changes. Average precision (AP) summarizes the curve by weighting each precision value by the increase in recall.
+The [precision-recall curve](./src/ML.Evaluation/CurveData/SharedClassPrecisionRecallData.cs) plots recall on the x-axis against precision on the y-axis as the decision threshold changes. Average precision (AP) summarizes the curve by weighting each precision value by the increase in recall.
 
 The highlighted point shows the final model decisions. Naive Bayes detected 118 of 128 spam messages and flagged 120 messages in total. This places the point at **92.19% recall** and **98.33% precision**. Flagging every message would give 100% recall, with precision equal to the spam share of `128 / 1,031 = 12.42%`.
 
@@ -302,11 +302,11 @@ Every complete gains curve ends at `(100%, 100%)` because all messages have been
 
 1. Detect the binary target column and combine the selected numeric columns into `Features`. 
 2. Reserve approximately 20% of rows for testing using a stratified split with seed `42`.
-3. Split the remaining records into five folds when each class has at least five records, smaller datasets use a separate validation split.
+3. Split the remaining records into five folds when each class has at least five records. Otherwise, use a separate validation split to assess performance during model selection.
 4. Calculate replacement medians and mean-variance normalization parameters on each training partition. 
 5. Train `LbfgsLogisticRegression` or `AveragedPerceptron`.
 6. Select a decision threshold using validation F1. When inner folds are available, compare the tuned and reference thresholds on the outer folds. Keep the reference threshold unless tuning improves F1 across the combined outer folds.
-7. For the included dataset, fit the final classifier on all 614 training records and evaluate it on the 154 test records.
+7. For the included diabetes dataset, fit the final classifier on all 614 training records and evaluate it on the 154 test records that were excluded from training and threshold selection.
 
 Logistic Regression applies the selected threshold to `Probability`. Averaged Perceptron applies it to the raw `Score`. Accuracy, precision, and recall are calculated from the resulting classification decisions. ROC/AUC uses the scores before applying that threshold.
 
@@ -317,11 +317,11 @@ Logistic Regression applies the selected threshold to `Probability`. Averaged Pe
 ### Text pipeline
 
 1. Parse the label and message columns with CsvHelper, preserving quoted fields.
-2. Trim values, normalize label casing, skip empty entries, reject conflicting labels, and remove duplicate messages.
+2. Trim values, normalize label casing, skip empty entries, reject conflicting labels, and remove duplicate messages before splitting the dataset into training and test sets.
 3. Reserve approximately 20% of the messages for testing before balancing or model fitting. SMS messages that differ only in case, whitespace, or numbers stay in the same partition and validation fold.
 4. Learn the mapping from labels to class IDs and extract text features using training data only.
-5. For SMS, select the threshold with the highest spam F1 among those reaching at least 99% precision across the combined validation predictions. If none qualifies, use `0.5`.
-6. Fit the selected classifier on the full training set and evaluate it without balancing or oversampling the test messages.
+5. For SMS, select the threshold with the highest spam F1 among those reaching at least 99% precision across the combined validation predictions. If none qualifies, use 0.5.
+6. Fit the selected classifier on the full training set and evaluate it without balancing or oversampling the test messages, preserving the original class distribution within the test set.
 
 Five-fold SMS validation requires at least five distinct training templates per class. Without five folds, the model predicts the highest-scoring class.
 
