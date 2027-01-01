@@ -82,7 +82,7 @@ All six projects use [`NuGet.config`](./NuGet.config) to restore packages from `
 
 ### 🧪 Try the included datasets
 
-1. Click **CSV** and open a file from [`docs/datasets`](./docs/datasets).
+1. Click CSV and open a file from [`docs/datasets`](./docs/datasets).
 2. Review the detected data and classification type. Hover over a bar or pie slice to inspect the values for each class and compare them across the loaded dataset.
 3. Select a compatible algorithm and click Train the model.
 4. Inspect the metrics and select an available chart. The results menu also includes validation, F1 by fold, calibration and feature importance.
@@ -239,7 +239,7 @@ For example, Logistic Regression assigned an average probability of **69.96%** t
 
 ### ROC curve and AUC
 
-The ROC curve plots **false positive rate on the X-axis** against **true positive rate on the Y-axis** as the decision threshold changes.
+The ROC curve plots **false positive rate on the x-axis** against **true positive rate on the y-axis** as the decision threshold changes.
 
 - Curves closer to the upper left corner indicate stronger separation.
 - The diagonal shows the expected performance of random ranking.
